@@ -82,6 +82,13 @@
 </section>
 <section class="wrap" id="products">
   <div class="heading"><small>OUR COLLECTION</small><h2>আমাদের পণ্যসমূহ</h2><p class="muted">পছন্দের পণ্যটি বেছে নিয়ে Cash on Delivery-তে অর্ডার করুন</p></div>
+      <div id="catBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px">
+      <button class="btn cat-btn" onclick="filterCat('All', this)">সব পণ্য</button>
+      <button class="btn ghost cat-btn" onclick="filterCat('Bracelet', this)">Bracelet</button>
+      <button class="btn ghost cat-btn" onclick="filterCat('Bala', this)">Bala</button>
+      <button class="btn ghost cat-btn" onclick="filterCat('Chain', this)">Chain</button>
+      <button class="btn ghost cat-btn" onclick="filterCat('Combo', this)">Combo</button>
+    </div>
   <div class="grid" id="productGrid"><p class="muted" style="grid-column:1/-1;text-align:center">পণ্য লোড হচ্ছে...</p></div>
 </section>
 <section class="wrap about" id="about">
@@ -114,7 +121,7 @@
         <div class="field"><label>✅ এলাকার নাম *</label><input name="area" required placeholder="বাসা নং, রোড, গ্রাম বা এলাকার নাম"></div>
         <div class="field"><label>ডেলিভারি এলাকা *</label><select id="orderZone" onchange="updateTotal()"><option value="60">ঢাকার ভেতরে (ডেলিভারি চার্জ ৳ ৬০)</option><option value="120">ঢাকার বাইরে (ডেলিভারি চার্জ ৳ ১২০)</option></select></div>
                 <div class="field" id="colorField" style="display:none"><label>🎨 পছন্দের কালার বেছে নিন *</label><select id="orderColor"></select></div>
-        <div class="field"><label>পরিমাণ</label><select name="qty" id="orderQty" onchange="updateTotal()"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option><option value="4">৪টি</option><option value="5">৫টি</option></select></div>
+             <div class="field"><label>পরিমাণ *</label><input type="number" name="qty" id="orderQty" value="1" min="1" max="100" required oninput="updateTotal()" placeholder="কয়টি নিতে চান তা লিখুন (যেমন: 1, 2, 10)"></div>
         <div class="notice">পেমেন্ট পদ্ধতি: <strong>Cash on Delivery</strong> (পণ্য হাতে পেয়ে টাকা পরিশোধ করবেন)।</div>
         <p id="total" class="price"></p>
         <button class="btn wide" type="submit" id="submitOrderBtn">অর্ডার কনফার্ম করুন</button>
@@ -152,7 +159,8 @@
             <input type="hidden" id="editDocId" value="">
             <input type="hidden" id="existingImgData" value="">
             <div class="field"><label>পণ্যের নাম *</label><input id="pName" required maxlength="80" placeholder="যেমন: Golden Ceramic Bracelet"></div>
-            <div class="field"><label>দাম (টাকা) *</label><input id="pPrice" type="number" min="1" required placeholder="যেমন: 450"></div>
+            <div class="field"><label>দাম (টাকা) *</label><input id="pPrice" type="number" min="1" required placeholder="যেমন: 450"></div>          <div class="field"><label>ক্যাটাগরি *</label><select id="pCat"><option value="Bracelet">Bracelet</option><option value="Bala">Bala</option><option value="Chain">Chain</option><option value="Combo">Combo</option></select></div>
+
             <div class="field"><label>পণ্যের ছবি</label><input id="pImage" type="file" accept="image/*" onchange="previewFile()"><small class="muted">নতুন পণ্যের জন্য ছবি দিন। এডিট করার সময় ছবি না দিলে আগের ছবিই থাকবে।</small><img id="imagePreview" style="display:none;width:120px;height:120px;object-fit:cover;margin-top:8px;border-radius:8px;border:1px solid #ccc"></div>
             <div class="field"><label>বর্ণনা (ঐচ্ছিক)</label><textarea id="pDesc" placeholder="যেমন: ১০০% কালার গ্যারান্টি, প্রিমিয়াম কোয়ালিটি"></textarea></div>
                       <div class="field">
@@ -213,14 +221,24 @@
     document.getElementById("productGrid").innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center">পণ্য লোড করতে সমস্যা হচ্ছে।</p>`;
   });
 
-  function renderShopProducts() {
-    const grid = document.getElementById("productGrid");
-    if (allProducts.length === 0) {
-      grid.innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center">এখনো কোনো পণ্য যোগ করা হয়নি। Admin প্যানেল থেকে নতুন পণ্য যোগ করুন।</p>`;
-      return;
-    }
-    grid.innerHTML = allProducts.map((p) => `<div class="card"><img src="${p.img || ''}" alt="${p.name}"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}<div class="price">৳ ${p.price}</div><button class="btn" onclick="startOrder('${p.id}')">Order Now</button></div></div>`).join("");
+  let currentCat = "All";
+window.filterCat = (cat, btn) => {
+  currentCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.add("ghost"));
+  if (btn) btn.classList.remove("ghost");
+  renderShopProducts();
+};
+
+function renderShopProducts() {
+  const grid = document.getElementById("productGrid");
+  const filtered = currentCat === "All" ? allProducts : allProducts.filter(p => (p.category || "Bracelet") === currentCat);
+  if (filtered.length === 0) {
+    grid.innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center">এই ক্যাটাগরিতে এখনো কোনো পণ্য যোগ করা হয়নি।</p>`;
+    return;
   }
+  grid.innerHTML = filtered.map((p) => `<div class="card"><img src="${p.img || ''}" alt="${p.name}"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}<div class="price">৳ ${p.price}</div><button class="btn wide" onclick="startOrder('${p.id}')">Order Now</button></div></div>`).join("");
+}
+
 
   window.startOrder = (prodId) => {
     selectedProduct = allProducts.find(x => x.id === prodId);
@@ -347,11 +365,12 @@ document.getElementById("orderForm").addEventListener("submit", async (e) => {
     }
   };
 
-  document.getElementById("productForm").addEventListener("submit", async (e) => {
+document.getElementById("productForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const docId = document.getElementById("editDocId").value;
   const name = document.getElementById("pName").value.trim();
   const price = Number(document.getElementById("pPrice").value);
+  const category = document.getElementById("pCat").value;
   const desc = document.getElementById("pDesc").value.trim();
   const colors = [
     document.getElementById("pColor1").value.trim(),
@@ -367,8 +386,8 @@ document.getElementById("orderForm").addEventListener("submit", async (e) => {
   try {
     if (fileInput.files && fileInput.files[0]) { imgData = await compressImage(fileInput.files[0]); }
     else if (!docId) { alert("নতুন পণ্যের জন্য ছবি সিলেক্ট করুন!"); btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; return; }
-    if (docId) { await updateDoc(doc(db, "products", docId), { name, price, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
-    else { await addDoc(collection(db, "products"), { name, price, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
+    if (docId) { await updateDoc(doc(db, "products", docId), { name, price, category, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
+    else { await addDoc(collection(db, "products"), { name, price, category, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
     resetEditor();
   } catch (err) { alert("সমস্যা হয়েছে: " + err.message); }
   finally { btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; }
@@ -381,6 +400,7 @@ window.editProduct = (id) => {
   document.getElementById("editDocId").value = p.id;
   document.getElementById("pName").value = p.name;
   document.getElementById("pPrice").value = p.price;
+  document.getElementById("pCat").value = p.category || "Bracelet";
   document.getElementById("pDesc").value = p.desc || "";
   const cols = Array.isArray(p.colors) ? p.colors : (p.colors ? p.colors.split(",").map(x => x.trim()) : []);
   for (let i = 1; i <= 5; i++) { document.getElementById("pColor" + i).value = cols[i - 1] || ""; }
@@ -389,6 +409,7 @@ window.editProduct = (id) => {
   if (p.img) { preview.src = p.img; preview.style.display = "block"; }
   document.getElementById("productForm").scrollIntoView({ behavior: "smooth" });
 };
+
 
   window.deleteProduct = async (id) => { if (confirm("পণ্যটি মুছে ফেলতে চান?")) await deleteDoc(doc(db, "products", id)); };
 
