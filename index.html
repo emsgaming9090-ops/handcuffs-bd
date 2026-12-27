@@ -159,7 +159,10 @@
             <input type="hidden" id="editDocId" value="">
             <input type="hidden" id="existingImgData" value="">
             <div class="field"><label>পণ্যের নাম *</label><input id="pName" required maxlength="80" placeholder="যেমন: Golden Ceramic Bracelet"></div>
-            <div class="field"><label>দাম (টাকা) *</label><input id="pPrice" type="number" min="1" required placeholder="যেমন: 450"></div>          <div class="field"><label>ক্যাটাগরি *</label><select id="pCat"><option value="Bracelet">Bracelet</option><option value="Bala">Bala</option><option value="Chain">Chain</option><option value="Combo">Combo</option></select></div>
+                      <div class="field"><label>বর্তমান অফার দাম (টাকা) *</label><input id="pPrice" type="number" min="1" required placeholder="যেমন: 600"></div>
+          <div class="field"><label>আগের দাম / Regular Price (ঐচ্ছিক - ছাড় দেখানোর জন্য)</label><input id="pOldPrice" type="number" min="1" placeholder="যেমন: 800 (ছাড় না থাকলে খালি রাখুন)"></div>
+          <div class="field"><label>ক্যাটাগরি *</label><select id="pCat"><option value="Bracelet">Bracelet</option><option value="Bala">Bala</option><option value="Chain">Chain</option><option value="Combo">Combo</option></select></div>
+
 
             <div class="field"><label>পণ্যের ছবি</label><input id="pImage" type="file" accept="image/*" onchange="previewFile()"><small class="muted">নতুন পণ্যের জন্য ছবি দিন। এডিট করার সময় ছবি না দিলে আগের ছবিই থাকবে।</small><img id="imagePreview" style="display:none;width:120px;height:120px;object-fit:cover;margin-top:8px;border-radius:8px;border:1px solid #ccc"></div>
             <div class="field"><label>বর্ণনা (ঐচ্ছিক)</label><textarea id="pDesc" placeholder="যেমন: ১০০% কালার গ্যারান্টি, প্রিমিয়াম কোয়ালিটি"></textarea></div>
@@ -236,7 +239,16 @@ function renderShopProducts() {
     grid.innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center">এই ক্যাটাগরিতে এখনো কোনো পণ্য যোগ করা হয়নি।</p>`;
     return;
   }
-  grid.innerHTML = filtered.map((p) => `<div class="card"><img src="${p.img || ''}" alt="${p.name}"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}<div class="price">৳ ${p.price}</div><button class="btn wide" onclick="startOrder('${p.id}')">Order Now</button></div></div>`).join("");
+  grid.innerHTML = filtered.map((p) => {
+    const oldP = Number(p.oldPrice || 0);
+    const curP = Number(p.price || 0);
+    const save = oldP > curP ? oldP - curP : 0;
+    const priceHtml = save > 0
+      ? `<div class="price" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>৳ ${curP}</span><del style="color:#94a3b8;font-size:14px;font-weight:500">৳ ${oldP}</del><span style="background:#dcfce7;color:#15803d;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:700">Save ৳${save}</span></div>`
+      : `<div class="price">৳ ${curP}</div>`;
+    return `<div class="card"><img src="${p.img || ''}" alt="${p.name}"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}${priceHtml}<button class="btn wide" onclick="startOrder('${p.id}')">Order Now</button></div></div>`;
+  }).join("");
+
 }
 
 
@@ -370,6 +382,7 @@ document.getElementById("productForm").addEventListener("submit", async (e) => {
   const docId = document.getElementById("editDocId").value;
   const name = document.getElementById("pName").value.trim();
   const price = Number(document.getElementById("pPrice").value);
+  const oldPrice = Number(document.getElementById("pOldPrice").value) || 0;
   const category = document.getElementById("pCat").value;
   const desc = document.getElementById("pDesc").value.trim();
   const colors = [
@@ -386,8 +399,8 @@ document.getElementById("productForm").addEventListener("submit", async (e) => {
   try {
     if (fileInput.files && fileInput.files[0]) { imgData = await compressImage(fileInput.files[0]); }
     else if (!docId) { alert("নতুন পণ্যের জন্য ছবি সিলেক্ট করুন!"); btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; return; }
-    if (docId) { await updateDoc(doc(db, "products", docId), { name, price, category, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
-    else { await addDoc(collection(db, "products"), { name, price, category, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
+    if (docId) { await updateDoc(doc(db, "products", docId), { name, price, oldPrice, category, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
+    else { await addDoc(collection(db, "products"), { name, price, oldPrice, category, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
     resetEditor();
   } catch (err) { alert("সমস্যা হয়েছে: " + err.message); }
   finally { btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; }
@@ -400,6 +413,7 @@ window.editProduct = (id) => {
   document.getElementById("editDocId").value = p.id;
   document.getElementById("pName").value = p.name;
   document.getElementById("pPrice").value = p.price;
+  document.getElementById("pOldPrice").value = p.oldPrice || "";
   document.getElementById("pCat").value = p.category || "Bracelet";
   document.getElementById("pDesc").value = p.desc || "";
   const cols = Array.isArray(p.colors) ? p.colors : (p.colors ? p.colors.split(",").map(x => x.trim()) : []);
@@ -409,6 +423,7 @@ window.editProduct = (id) => {
   if (p.img) { preview.src = p.img; preview.style.display = "block"; }
   document.getElementById("productForm").scrollIntoView({ behavior: "smooth" });
 };
+
 
 
   window.deleteProduct = async (id) => { if (confirm("পণ্যটি মুছে ফেলতে চান?")) await deleteDoc(doc(db, "products", id)); };
