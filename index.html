@@ -113,6 +113,7 @@
         <div class="field"><label>✅ উপজেলা/থানা *</label><input name="thana" required placeholder="আপনার উপজেলা বা থানার নাম লিখুন"></div>
         <div class="field"><label>✅ এলাকার নাম *</label><input name="area" required placeholder="বাসা নং, রোড, গ্রাম বা এলাকার নাম"></div>
         <div class="field"><label>ডেলিভারি এলাকা *</label><select id="orderZone" onchange="updateTotal()"><option value="60">ঢাকার ভেতরে (ডেলিভারি চার্জ ৳ ৬০)</option><option value="120">ঢাকার বাইরে (ডেলিভারি চার্জ ৳ ১২০)</option></select></div>
+                <div class="field" id="colorField" style="display:none"><label>🎨 পছন্দের কালার বেছে নিন *</label><select id="orderColor"></select></div>
         <div class="field"><label>পরিমাণ</label><select name="qty" id="orderQty" onchange="updateTotal()"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option><option value="4">৪টি</option><option value="5">৫টি</option></select></div>
         <div class="notice">পেমেন্ট পদ্ধতি: <strong>Cash on Delivery</strong> (পণ্য হাতে পেয়ে টাকা পরিশোধ করবেন)।</div>
         <p id="total" class="price"></p>
@@ -154,6 +155,16 @@
             <div class="field"><label>দাম (টাকা) *</label><input id="pPrice" type="number" min="1" required placeholder="যেমন: 450"></div>
             <div class="field"><label>পণ্যের ছবি</label><input id="pImage" type="file" accept="image/*" onchange="previewFile()"><small class="muted">নতুন পণ্যের জন্য ছবি দিন। এডিট করার সময় ছবি না দিলে আগের ছবিই থাকবে।</small><img id="imagePreview" style="display:none;width:120px;height:120px;object-fit:cover;margin-top:8px;border-radius:8px;border:1px solid #ccc"></div>
             <div class="field"><label>বর্ণনা (ঐচ্ছিক)</label><textarea id="pDesc" placeholder="যেমন: ১০০% কালার গ্যারান্টি, প্রিমিয়াম কোয়ালিটি"></textarea></div>
+                      <div class="field">
+            <label>কালারসমূহ (ঐচ্ছিক - ইচ্ছেমতো ১ থেকে ৫টি কালারের নাম লিখুন)</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:4px">
+              <input id="pColor1" placeholder="কালার ১">
+              <input id="pColor2" placeholder="কালার ২">
+              <input id="pColor3" placeholder="কালার ৩">
+              <input id="pColor4" placeholder="কালার ৪">
+              <input id="pColor5" placeholder="কালার ৫">
+            </div>
+          </div>
             <button class="btn" type="submit" id="saveProdBtn">পণ্য সেভ করুন</button>
             <button class="btn btn-secondary" type="button" onclick="resetEditor()">রিসেট / নতুন ফর্ম</button>
           </form>
@@ -216,7 +227,17 @@
     if (!selectedProduct) return;
     document.getElementById("chosenImg").src = selectedProduct.img || "";
     document.getElementById("chosenName").innerText = selectedProduct.name;
-    document.getElementById("chosenPrice").innerText = "মূল্য: ৳ " + selectedProduct.price;
+    document.getElementById("chosenPrice").innerText = "মূল্য: ৳ " + selectedProduct.price;  const colorField = document.getElementById("colorField");
+  const orderColor = document.getElementById("orderColor");
+  const cols = Array.isArray(selectedProduct.colors) ? selectedProduct.colors : (selectedProduct.colors ? selectedProduct.colors.split(",").map(c => c.trim()).filter(Boolean) : []);
+  if (cols.length > 0) {
+    orderColor.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join("");
+    colorField.style.display = "block";
+  } else {
+    orderColor.innerHTML = "";
+    colorField.style.display = "none";
+  }
+
     document.getElementById("orderQty").value = "1";
     updateTotal();
     document.getElementById("formArea").style.display = "block";
@@ -244,7 +265,7 @@ document.getElementById("orderForm").addEventListener("submit", async (e) => {
   const zoneText = charge === 60 ? "ঢাকার ভেতরে" : "ঢাকার বাইরে";
   const fullAddress = `জেলা: ${fd.get("district").trim()}, থানা: ${fd.get("thana").trim()}, এলাকা: ${fd.get("area").trim()} (${zoneText})`;
   const orderData = {
-    productName: selectedProduct.name,
+       productName: selectedProduct.name + (document.getElementById("orderColor").value ? ` [কালার: ${document.getElementById("orderColor").value}]` : ""),
     productPrice: Number(selectedProduct.price),
     qty,
     totalPrice: (Number(selectedProduct.price) * qty) + charge,
@@ -327,38 +348,47 @@ document.getElementById("orderForm").addEventListener("submit", async (e) => {
   };
 
   document.getElementById("productForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const docId = document.getElementById("editDocId").value;
-    const name = document.getElementById("pName").value.trim();
-    const price = Number(document.getElementById("pPrice").value);
-    const desc = document.getElementById("pDesc").value.trim();
-    const fileInput = document.getElementById("pImage");
-    let imgData = document.getElementById("existingImgData").value;
-    const btn = document.getElementById("saveProdBtn");
-    btn.disabled = true; btn.innerText = "সেভ হচ্ছে...";
-    try {
-      if (fileInput.files && fileInput.files[0]) { imgData = await compressImage(fileInput.files[0]); }
-      else if (!docId) { alert("নতুন পণ্যের জন্য ছবি সিলেক্ট করুন।"); btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; return; }
-      if (docId) { await updateDoc(doc(db, "products", docId), { name, price, desc, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
-      else { await addDoc(collection(db, "products"), { name, price, desc, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
-      resetEditor();
-    } catch (err) { alert("সমস্যা হয়েছে: " + err.message); }
-    finally { btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; }
-  });
+  e.preventDefault();
+  const docId = document.getElementById("editDocId").value;
+  const name = document.getElementById("pName").value.trim();
+  const price = Number(document.getElementById("pPrice").value);
+  const desc = document.getElementById("pDesc").value.trim();
+  const colors = [
+    document.getElementById("pColor1").value.trim(),
+    document.getElementById("pColor2").value.trim(),
+    document.getElementById("pColor3").value.trim(),
+    document.getElementById("pColor4").value.trim(),
+    document.getElementById("pColor5").value.trim()
+  ].filter(Boolean);
+  const fileInput = document.getElementById("pImage");
+  let imgData = document.getElementById("existingImgData").value;
+  const btn = document.getElementById("saveProdBtn");
+  btn.disabled = true; btn.innerText = "সেভ হচ্ছে...";
+  try {
+    if (fileInput.files && fileInput.files[0]) { imgData = await compressImage(fileInput.files[0]); }
+    else if (!docId) { alert("নতুন পণ্যের জন্য ছবি সিলেক্ট করুন!"); btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; return; }
+    if (docId) { await updateDoc(doc(db, "products", docId), { name, price, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
+    else { await addDoc(collection(db, "products"), { name, price, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
+    resetEditor();
+  } catch (err) { alert("সমস্যা হয়েছে: " + err.message); }
+  finally { btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; }
+});
 
-  window.editProduct = (id) => {
-    const p = allProducts.find(x => x.id === id);
-    if (!p) return;
-    document.getElementById("editorTitle").innerText = "পণ্য এডিট করুন";
-    document.getElementById("editDocId").value = p.id;
-    document.getElementById("pName").value = p.name;
-    document.getElementById("pPrice").value = p.price;
-    document.getElementById("pDesc").value = p.desc || "";
-    document.getElementById("existingImgData").value = p.img || "";
-    const preview = document.getElementById("imagePreview");
-    if (p.img) { preview.src = p.img; preview.style.display = "block"; }
-    document.getElementById("productForm").scrollIntoView({ behavior: "smooth" });
-  };
+window.editProduct = (id) => {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editorTitle").innerText = "পণ্য এডিট করুন";
+  document.getElementById("editDocId").value = p.id;
+  document.getElementById("pName").value = p.name;
+  document.getElementById("pPrice").value = p.price;
+  document.getElementById("pDesc").value = p.desc || "";
+  const cols = Array.isArray(p.colors) ? p.colors : (p.colors ? p.colors.split(",").map(x => x.trim()) : []);
+  for (let i = 1; i <= 5; i++) { document.getElementById("pColor" + i).value = cols[i - 1] || ""; }
+  document.getElementById("existingImgData").value = p.img || "";
+  const preview = document.getElementById("imagePreview");
+  if (p.img) { preview.src = p.img; preview.style.display = "block"; }
+  document.getElementById("productForm").scrollIntoView({ behavior: "smooth" });
+};
 
   window.deleteProduct = async (id) => { if (confirm("পণ্যটি মুছে ফেলতে চান?")) await deleteDoc(doc(db, "products", id)); };
 
