@@ -65,7 +65,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">HANDCUFFS <span>BD</span></div>
+    <div class="brand" style="cursor:pointer" onclick="goHome()">HANDCUFFS <span>BD</span></div>
   <nav>
     <a href="#home">হোম</a>
     <a href="#products">পণ্য</a>
@@ -104,6 +104,16 @@
   </div>
 </section>
 <footer>© Handcuffs BD — All Rights Reserved</footer>
+  <div class="overlay" id="zoomOverlay" onclick="if(event.target===this)closeZoom()">
+  <div class="modal" style="max-width:520px;text-align:center">
+    <button class="close" onclick="closeZoom()">&times;</button>
+    <img id="zoomImg" alt="Product Preview" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#f8fafc;margin-bottom:12px">
+    <h3 id="zoomTitle" style="margin:6px 0"></h3>
+    <p id="zoomDesc" class="desc"></p>
+    <div class="price" id="zoomPrice" style="margin:10px 0"></div>
+    <button class="btn wide" id="zoomOrderBtn">Order Now</button>
+  </div>
+</div>
 <div class="overlay" id="orderOverlay">
   <div class="modal">
     <button class="close" onclick="closeOrder()">&times;</button>
@@ -246,10 +256,29 @@ function renderShopProducts() {
     const priceHtml = save > 0
       ? `<div class="price" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>৳ ${curP}</span><del style="color:#94a3b8;font-size:14px;font-weight:500">৳ ${oldP}</del><span style="background:#dcfce7;color:#15803d;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:700">Save ৳${save}</span></div>`
       : `<div class="price">৳ ${curP}</div>`;
-    return `<div class="card"><img src="${p.img || ''}" alt="${p.name}"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}${priceHtml}<button class="btn wide" onclick="startOrder('${p.id}')">Order Now</button></div></div>`;
+        return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}${priceHtml}<button class="btn wide" onclick="startOrder('${p.id}')">Order Now</button></div></div>`;
   }).join("");
-
 }
+
+window.goHome = () => {
+  const firstBtn = document.querySelector(".cat-btn");
+  filterCat("All", firstBtn);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.openZoom = (prodId) => {
+  const p = allProducts.find(x => x.id === prodId);
+  if (!p) return;
+  document.getElementById("zoomImg").src = p.img || "";
+  document.getElementById("zoomTitle").innerText = p.name;
+  document.getElementById("zoomDesc").innerText = p.desc || "";
+  document.getElementById("zoomPrice").innerText = "৳ " + p.price;
+  document.getElementById("zoomOrderBtn").onclick = () => { closeZoom(); startOrder(p.id); };
+  document.getElementById("zoomOverlay").style.display = "flex";
+};
+
+window.closeZoom = () => { document.getElementById("zoomOverlay").style.display = "none"; };
+
 
 
   window.startOrder = (prodId) => {
