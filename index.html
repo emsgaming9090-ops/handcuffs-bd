@@ -337,6 +337,7 @@ window.filterCat = (cat, btn) => {
       return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div></div></div>`;
     }).join("");
   };
+    let selectedProd = null;
   window.openOrder = (prodId) => {
     selectedProd = allProducts.find((x) => x.id === prodId);
     if (!selectedProd) return;
