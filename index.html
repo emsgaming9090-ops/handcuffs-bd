@@ -66,6 +66,8 @@
 <body>
 <header>
     <div class="brand" style="cursor:pointer" onclick="goHome()">HANDCUFFS <span>BD</span></div>
+      <input id="topSearch" type="search" placeholder="🔍 Search products..." oninput="syncSearch(this.value)" style="flex:1;max-width:300px;margin:0 14px;padding:7px 14px;border-radius:99px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:13px;outline:none">
+
   <nav>
           <a href="#home">Home</a>
       <a href="#products">Products</a>
@@ -766,6 +768,17 @@ window.editProduct = (id) => {
       }
     }
   });
+  window.syncSearch = (val) => {
+    const shopInp = document.getElementById("shopSearch");
+    if (shopInp && shopInp.value !== val) shopInp.value = val;
+    renderShopProducts();
+    if (val.trim()) {
+      const sec = document.getElementById("products");
+      if (sec && window.scrollY < sec.offsetTop - 120) {
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
 
 </script>
 
