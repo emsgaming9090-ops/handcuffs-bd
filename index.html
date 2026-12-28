@@ -66,7 +66,7 @@
 <body>
 <header>
     <div class="brand" style="cursor:pointer" onclick="goHome()">HANDCUFFS <span>BD</span></div>
-      <input id="topSearch" type="search" placeholder="🔍 Search products..." oninput="syncSearch(this.value)" style="flex:1;max-width:300px;margin:0 14px;padding:7px 14px;border-radius:99px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:13px;outline:none">
+          <input id="topSearch" type="search" placeholder="🔍 Search products..." oninput="syncSearch(this.value)" style="flex:1;max-width:340px;margin:0 16px;padding:8px 16px;border-radius:99px;border:none;background:#ffffff;color:#111111;font-size:13px;outline:none;box-shadow:0 2px 8px rgba(0,0,0,.2)">
 
   <nav>
           <a href="#home">Home</a>
@@ -95,9 +95,7 @@
       <button class="btn ghost cat-btn" onclick="filterCat('Chain', this)">Chain</button>
       <button class="btn ghost cat-btn" onclick="filterCat('Combo', this)">Combo</button>
     </div>
-      <div style="max-width:440px;margin:0 auto 22px">
-      <input id="shopSearch" type="search" placeholder="🔍 পণ্যের নাম বা ধরন লিখে খুঁজুন (যেমন: Black, Chain, Combo)..." oninput="renderShopProducts()" style="width:100%;padding:12px 16px;border:1px solid #cbd5e1;border-radius:99px;font-size:14px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.04)">
-    </div>
+     
   <div class="grid" id="productGrid"><p class="muted" style="grid-column:1/-1;text-align:center">পণ্য লোড হচ্ছে...</p></div>
 </section>
 <section class="wrap about" id="about">
