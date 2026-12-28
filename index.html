@@ -103,7 +103,62 @@
     <a class="btn" style="background:#111;color:#d6b46e" href="tel:01631458280">Call: 01631458280</a>
   </div>
 </section>
-<footer>© Handcuffs BD — All Rights Reserved</footer>
+<section class="wrap" style="padding-top:10px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;text-align:center">
+      <div style="font-size:26px;margin-bottom:6px">🛡️</div>
+      <h4 style="margin:0 0 4px">১০০% প্রিমিয়াম কোয়ালিটি</h4>
+      <p class="muted" style="margin:0;font-size:13px">দীর্ঘস্থায়ী কালার গ্যারান্টি ও নিখুঁত ফিনিশিং</p>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;text-align:center">
+      <div style="font-size:26px;margin-bottom:6px">🚚</div>
+      <h4 style="margin:0 0 4px">ক্যাশ অন ডেলিভারি</h4>
+      <p class="muted" style="margin:0;font-size:13px">সারা বাংলাদেশে পণ্য হাতে পেয়ে টাকা পরিশোধের সুবিধা</p>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;text-align:center">
+      <div style="font-size:26px;margin-bottom:6px">🔄</div>
+      <h4 style="margin:0 0 4px">সহজ রিটার্ন সুবিধা</h4>
+      <p class="muted" style="margin:0;font-size:13px">পণ্য ত্রুটিপূর্ণ হলে ডেলিভারি ম্যানের সামনেই রিটার্ন সুবিধা</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div style="margin-bottom:8px">
+    <a href="javascript:void(0)" onclick="document.getElementById('policyOverlay').style.display='flex'" style="color:#d6b46e;text-decoration:none;margin:0 10px">Return & Refund Policy</a> |
+    <a href="javascript:void(0)" onclick="document.getElementById('policyOverlay').style.display='flex'" style="color:#d6b46e;text-decoration:none;margin:0 10px">Privacy Policy</a>
+  </div>
+  <div>© Handcuffs BD - All Rights Reserved</div>
+</footer>
+
+<button onclick="const p=document.getElementById('supportBox');p.style.display=p.style.display==='block'?'none':'block'" style="position:fixed;right:18px;bottom:18px;z-index:990;background:#111;color:#d6b46e;border:2px solid #d6b46e;border-radius:99px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)">💬 সাপোর্ট</button>
+
+<div id="supportBox" style="display:none;position:fixed;right:18px;bottom:74px;z-index:995;width:310px;max-width:calc(100vw - 36px);background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.2);overflow:hidden">
+  <div style="background:#111;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+    <div><strong style="color:#d6b46e">Handcuffs BD সাপোর্ট</strong><div style="font-size:12px;color:#cbd5e1">আমরা আপনাকে কীভাবে সাহায্য করতে পারি?</div></div>
+    <button onclick="document.getElementById('supportBox').style.display='none'" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">&times;</button>
+  </div>
+  <div style="padding:14px;display:grid;gap:8px">
+    <button class="btn" style="background:#25D366;color:#fff;width:100%" onclick="window.open('https://wa.' + 'me/8801631458280','_blank')">WhatsApp-এ মেসেজ দিন</button>
+    <button class="btn" style="width:100%" onclick="window.open('https://www.facebook.' + 'com/handcuffsbd.official','_blank')">Facebook পেজে মেসেজ দিন</button>
+    <a href="tel:01631458280" class="btn ghost" style="text-align:center;text-decoration:none">সরাসরি কল: 01631458280</a>
+    <div style="background:#f8fafc;border-radius:10px;padding:10px;font-size:12px;color:#334155;margin-top:4px">
+      <strong>সচরাচর প্রশ্ন (FAQ):</strong><br>
+      • ডেলিভারি সময়: ঢাকায় ২৪-৪৮ ঘণ্টা, ঢাকার বাইরে ২-৩ দিন।<br>
+      • ডেলিভারি চার্জ: ঢাকায় ৳৬০, ঢাকার বাইরে ৳১২০।
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="policyOverlay" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="max-width:520px">
+    <button class="close" onclick="document.getElementById('policyOverlay').style.display='none'">&times;</button>
+    <h3>Return & Privacy Policy - Handcuffs BD</h3>
+    <p style="font-size:14px;color:#334155;line-height:1.6"><strong>১. রিটার্ন ও এক্সচেঞ্জ পলিসি:</strong> ডেলিভারি ম্যান থাকা অবস্থায় পণ্য চেক করে নেওয়ার অনুরোধ রইল। কোনো পণ্যে উৎপাদনজনিত ত্রুটি বা ভুল পণ্য ডেলিভারি হলে সাথে সাথেই রিটার্ন বা এক্সচেঞ্জ করে দেওয়া হবে।</p>
+    <p style="font-size:14px;color:#334155;line-height:1.6"><strong>২. প্রাইভেসি পলিসি:</strong> অর্ডার করার সময় আপনার দেওয়া নাম, ঠিকানা ও ফোন নম্বর শুধুমাত্র পণ্য ডেলিভারির কাজে ব্যবহৃত হয় এবং সম্পূর্ণ নিরাপদ রাখা হয়।</p>
+  </div>
+</div>
+
   <div class="overlay" id="zoomOverlay" onclick="if(event.target===this)closeZoom()">
   <div class="modal" style="max-width:520px;text-align:center">
     <button class="close" onclick="closeZoom()">&times;</button>
