@@ -71,7 +71,7 @@
     <a href="#products">পণ্য</a>
     <a href="#about">আমাদের সম্পর্কে</a>
     <a href="#contact">যোগাযোগ</a>
-   
+         <button id="adminNavBtn" class="btn" style="display:none;margin-left:12px;padding:8px 12px" onclick="openAdmin()">Admin</button>
   </nav>
 </header>
 <section class="hero" id="home">
@@ -362,17 +362,20 @@ document.getElementById("orderForm").addEventListener("submit", async (e) => {
   window.openAdmin = () => { document.getElementById("adminOverlay").style.display = "flex"; };
   window.closeAdmin = () => { document.getElementById("adminOverlay").style.display = "none"; };
 
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      document.getElementById("adminLoginBox").style.display = "none";
-      document.getElementById("adminDashboard").style.display = "block";
-      document.getElementById("loggedEmail").innerText = "লগইন: " + user.email;
-      loadAdminOrders();
-    } else {
-      document.getElementById("adminLoginBox").style.display = "block";
-      document.getElementById("adminDashboard").style.display = "none";
-    }
-  });
+onAuthStateChanged(auth, (user) => {
+  const navBtn = document.getElementById("adminNavBtn");
+  if (user) {
+    if (navBtn) navBtn.style.display = "inline-block";
+    document.getElementById("adminLoginBox").style.display = "none";
+    document.getElementById("adminDashboard").style.display = "block";
+    document.getElementById("loggedEmail").innerText = "লগইন: " + user.email;
+    loadAdminOrders();
+  } else {
+    if (navBtn) navBtn.style.display = "none";
+    document.getElementById("adminLoginBox").style.display = "block";
+    document.getElementById("adminDashboard").style.display = "none";
+  }
+});A
 
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
