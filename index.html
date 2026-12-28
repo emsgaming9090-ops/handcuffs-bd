@@ -75,6 +75,9 @@
          <button id="adminNavBtn" class="btn" style="display:none;margin-left:12px;padding:8px 12px" onclick="openAdmin()">Admin</button>
   </nav>
 </header>
+  <div id="heroBannerWrap" style="display:none;max-width:1200px;margin:14px auto 0;padding:0 16px">
+  <img id="heroBannerImg" alt="Handcuffs BD Offer Banner" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:block">
+</div>
 <section class="hero" id="home">
   <div class="eyebrow">HANDCUFFS BD COLLECTION</div>
   <h1>তোমার স্টাইল, তোমার পরিচয়</h1>
@@ -214,6 +217,14 @@
         <span class="muted" id="loggedEmail"></span>
         <button class="btn btn-danger" style="padding:6px 12px;font-size:12px" onclick="adminLogout()">লগআউট</button>
       </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:14px">
+      <strong style="display:block;margin-bottom:6px;font-size:14px">🖼️ ওয়েবসাইট কভার ব্যানার (Offer Banner)</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="file" id="bannerFile" accept="image/*" style="flex:1;min-width:180px">
+        <button type="button" class="btn" id="saveBannerBtn" style="padding:8px 14px" onclick="uploadBanner()">ব্যানার সেভ করুন</button>
+        <button type="button" class="btn btn-danger" style="padding:8px 12px" onclick="removeBanner()">ব্যানার সরান</button>
+      </div>
+    </div>
       <div class="tabs">
         <button class="tab-btn active" id="tabProductsBtn" onclick="switchTab('products')">পণ্য ম্যানেজ করুন</button>
         <button class="tab-btn" id="tabOrdersBtn" onclick="switchTab('orders')">কাস্টমার অর্ডার (<span id="orderCount">0</span>)</button>
@@ -626,6 +637,60 @@ window.editProduct = (id) => {
       resBox.innerHTML = `<p style="color:#b91c1c">সমস্যা হয়েছে: ${err.message}</p>`;
     }
   };
+    const { doc, setDoc, getDoc, deleteDoc } = await import(fbBase + "firebase-firestore.js");
+
+  async function loadBanner() {
+    try {
+      const snap = await getDoc(doc(db, "settings", "banner"));
+      const wrap = document.getElementById("heroBannerWrap");
+      const img = document.getElementById("heroBannerImg");
+      if (snap.exists() && snap.data().img) {
+        img.src = snap.data().img;
+        wrap.style.display = "block";
+      } else {
+        wrap.style.display = "none";
+      }
+    } catch (e) {}
+  }
+  loadBanner();
+
+  window.uploadBanner = async () => {
+    const file = document.getElementById("bannerFile").files[0];
+    if (!file) { alert("প্রথমে একটি ব্যানার ছবি সিলেক্ট করুন!"); return; }
+    const btn = document.getElementById("saveBannerBtn");
+    btn.disabled = true; btn.innerText = "আপলোড হচ্ছে...";
+    try {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const im = new Image();
+        im.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 1200 / im.width);
+          canvas.width = im.width * scale;
+          canvas.height = im.height * scale;
+          canvas.getContext("2d").drawImage(im, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          await setDoc(doc(db, "settings", "banner"), { img: dataUrl });
+          await loadBanner();
+          alert("কভার ব্যানার আপডেট হয়েছে!");
+          btn.disabled = false; btn.innerText = "ব্যানার সেভ করুন";
+        };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      alert("সমস্যা হয়েছে: " + err.message);
+      btn.disabled = false; btn.innerText = "ব্যানার সেভ করুন";
+    }
+  };
+
+  window.removeBanner = async () => {
+    if (!confirm("কভার ব্যানারটি সরাতে চান?")) return;
+    await deleteDoc(doc(db, "settings", "banner"));
+    await loadBanner();
+    alert("ব্যানার সরানো হয়েছে!");
+  };
+
 </script>
 
 </body>
