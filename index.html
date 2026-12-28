@@ -314,7 +314,7 @@ window.filterCat = (cat, btn) => {
 
   window.renderShopProducts = function() {
     const grid = document.getElementById("productGrid");
-    const q = (document.getElementById("shopSearch")?.value || "").trim().toLowerCase();
+    const q = (document.getElementById("topSearch")?.value || document.getElementById("shopSearch")?.value || "").trim().toLowerCase();
     let filtered = currentCat === "All" ? allProducts : allProducts.filter(p => (p.category || "Bracelet") === currentCat);
     if (q) {
       filtered = filtered.filter(p =>
@@ -336,6 +336,39 @@ window.filterCat = (cat, btn) => {
         : `<div class="price">৳ ${curP}</div>`;
       return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div></div></div>`;
     }).join("");
+  };
+  window.openOrder = (prodId) => {
+    selectedProd = allProducts.find((x) => x.id === prodId);
+    if (!selectedProd) return;
+    document.getElementById("chosenImg").src = selectedProd.img || "";
+    document.getElementById("chosenName").innerText = selectedProd.name;
+    document.getElementById("chosenPrice").innerText = "৳ " + selectedProd.price;
+    const cf = document.getElementById("colorField");
+    const cs = document.getElementById("orderColor");
+    const cols = (selectedProd.colors || "").split(",").map(c => c.trim()).filter(Boolean);
+    if (cols.length > 0) {
+      cs.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join("");
+      cf.style.display = "block";
+    } else {
+      cs.innerHTML = "";
+      cf.style.display = "none";
+    }
+    document.getElementById("orderQty").value = 1;
+    document.getElementById("formArea").style.display = "block";
+    document.getElementById("success").style.display = "none";
+    updateTotal();
+    document.getElementById("orderOverlay").style.display = "flex";
+  };
+
+  window.closeOrder = () => {
+    document.getElementById("orderOverlay").style.display = "none";
+  };
+
+  window.updateTotal = () => {
+    if (!selectedProd) return;
+    const q = Math.max(1, Number(document.getElementById("orderQty").value || 1));
+    const del = Number(document.getElementById("orderZone").value || 60);
+    document.getElementById("total").innerText = "সর্বমোট বিল (ডেলিভারিসহ): ৳ " + (Number(selectedProd.price || 0) * q + del);
   };
 
 
