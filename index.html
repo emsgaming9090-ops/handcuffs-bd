@@ -71,6 +71,7 @@
     <a href="#products">পণ্য</a>
     <a href="#about">আমাদের সম্পর্কে</a>
     <a href="#contact">যোগাযোগ</a>
+          <a href="javascript:void(0)" onclick="openTrack()" style="color:#d6b46e">অর্ডার ট্র্যাক</a>
          <button id="adminNavBtn" class="btn" style="display:none;margin-left:12px;padding:8px 12px" onclick="openAdmin()">Admin</button>
   </nav>
 </header>
@@ -563,5 +564,69 @@ window.editProduct = (id) => {
   window.updateOrderStatus = async (id, status) => { await updateDoc(doc(db, "orders", id), { status }); };
   window.deleteOrder = async (id) => { if (confirm("অর্ডারটি ডিলিট করতে চান?")) await deleteDoc(doc(db, "orders", id)); };
 </script>
+  <div class="overlay" id="trackOverlay" onclick="if(event.target===this)closeTrack()">
+  <div class="modal" style="max-width:480px">
+    <button class="close" onclick="closeTrack()">&times;</button>
+    <h3>আপনার অর্ডার ট্র্যাক করুন</h3>
+    <p class="muted" style="font-size:13px;margin-top:0">অর্ডার করার সময় যে ফোন নম্বরটি দিয়েছিলেন তা লিখে খুঁজুন:</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input id="trackPhone" type="tel" placeholder="যেমন: 017XXXXXXXX" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <button class="btn" onclick="searchOrder()">খুঁজুন</button>
+    </div>
+    <div id="trackResult" style="display:grid;gap:10px;max-height:320px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<script type="module">
+  const fbBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+  const { getApps } = await import(fbBase + "firebase-app.js");
+  const { getFirestore, collection, query, where, getDocs } = await import(fbBase + "firebase-firestore.js");
+
+  const db = getFirestore(getApps()[0]);
+
+  window.openTrack = () => {
+    document.getElementById("trackOverlay").style.display = "flex";
+    document.getElementById("trackPhone").focus();
+  };
+  window.closeTrack = () => { document.getElementById("trackOverlay").style.display = "none"; };
+
+  window.searchOrder = async () => {
+    const phone = document.getElementById("trackPhone").value.trim();
+    const resBox = document.getElementById("trackResult");
+    if (!phone) { resBox.innerHTML = `<p class="muted">অনুগ্রহ করে আপনার ফোন নম্বরটি লিখুন।</p>`; return; }
+    resBox.innerHTML = `<p class="muted">অর্ডার খোঁজা হচ্ছে...</p>`;
+    try {
+      const q = query(collection(db, "orders"), where("phone", "==", phone));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        resBox.innerHTML = `<div style="background:#fef2f2;color:#b91c1c;padding:12px;border-radius:8px;font-size:14px">এই নম্বরে কোনো অর্ডার পাওয়া যায়নি। সঠিক ফোন নম্বর দিয়ে আবার চেষ্টা করুন।</div>`;
+        return;
+      }
+      let html = "";
+      snap.forEach((docSnap) => {
+        const o = docSnap.data();
+        const st = o.status || "Pending";
+        const badgeStyle = st === "Delivered"
+          ? "background:#dcfce7;color:#15803d"
+          : (st === "Confirmed" ? "background:#dbeafe;color:#1d4ed8" : "background:#fef3c7;color:#b45309");
+        const stText = st === "Delivered"
+          ? "✅ ডেলিভারি সম্পন্ন হয়েছে (Delivered)"
+          : (st === "Confirmed" ? "🚚 অর্ডার কনফার্ম ও কুরিয়ারে পাঠানো হয়েছে" : "⏳ অর্ডার পেন্ডিং আছে (যাচাই চলছে)");
+        html += `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong>${o.productName} (${o.qty}টি)</strong>
+            <span style="font-weight:700">৳ ${o.totalPrice}</span>
+          </div>
+          <div style="display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;${badgeStyle}">${stText}</div>
+          <div class="muted" style="font-size:12px;margin-top:6px">ঠিকানা: ${o.address}</div>
+        </div>`;
+      });
+      resBox.innerHTML = html;
+    } catch (err) {
+      resBox.innerHTML = `<p style="color:#b91c1c">সমস্যা হয়েছে: ${err.message}</p>`;
+    }
+  };
+</script>
+
 </body>
 </html>
