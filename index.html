@@ -93,6 +93,9 @@
       <button class="btn ghost cat-btn" onclick="filterCat('Chain', this)">Chain</button>
       <button class="btn ghost cat-btn" onclick="filterCat('Combo', this)">Combo</button>
     </div>
+      <div style="max-width:440px;margin:0 auto 22px">
+      <input id="shopSearch" type="search" placeholder="🔍 পণ্যের নাম বা ধরন লিখে খুঁজুন (যেমন: Black, Chain, Combo)..." oninput="renderShopProducts()" style="width:100%;padding:12px 16px;border:1px solid #cbd5e1;border-radius:99px;font-size:14px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.04)">
+    </div>
   <div class="grid" id="productGrid"><p class="muted" style="grid-column:1/-1;text-align:center">পণ্য লোড হচ্ছে...</p></div>
 </section>
 <section class="wrap about" id="about">
@@ -309,23 +312,32 @@ window.filterCat = (cat, btn) => {
   renderShopProducts();
 };
 
-function renderShopProducts() {
-  const grid = document.getElementById("productGrid");
-  const filtered = currentCat === "All" ? allProducts : allProducts.filter(p => (p.category || "Bracelet") === currentCat);
-  if (filtered.length === 0) {
-    grid.innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center">এই ক্যাটাগরিতে এখনো কোনো পণ্য যোগ করা হয়নি।</p>`;
-    return;
-  }
-  grid.innerHTML = filtered.map((p) => {
-    const oldP = Number(p.oldPrice || 0);
-    const curP = Number(p.price || 0);
-    const save = oldP > curP ? oldP - curP : 0;
-    const priceHtml = save > 0
-      ? `<div class="price" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>৳ ${curP}</span><del style="color:#94a3b8;font-size:14px;font-weight:500">৳ ${oldP}</del><span style="background:#dcfce7;color:#15803d;font-size:12px;padding:2px 8px;border-radius:99px;font-weight:700">Save ৳${save}</span></div>`
-      : `<div class="price">৳ ${curP}</div>`;
-        return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}${priceHtml}<button class="btn wide" onclick="startOrder('${p.id}')">Order Now</button></div></div>`;
-  }).join("");
-}
+  window.renderShopProducts = function() {
+    const grid = document.getElementById("productGrid");
+    const q = (document.getElementById("shopSearch")?.value || "").trim().toLowerCase();
+    let filtered = currentCat === "All" ? allProducts : allProducts.filter(p => (p.category || "Bracelet") === currentCat);
+    if (q) {
+      filtered = filtered.filter(p =>
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.desc || "").toLowerCase().includes(q) ||
+        (p.category || "").toLowerCase().includes(q)
+      );
+    }
+    if (filtered.length === 0) {
+      grid.innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center">কোনো পণ্য পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজে দেখুন।</p>`;
+      return;
+    }
+    grid.innerHTML = filtered.map((p) => {
+      const oldP = Number(p.oldPrice || 0);
+      const curP = Number(p.price || 0);
+      const save = oldP > curP ? oldP - curP : 0;
+      const priceHtml = save > 0
+        ? `<div class="price" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>৳ ${curP}</span><del style="color:#94a3b8;font-size:14px;font-weight:500">৳ ${oldP}</del><span style="background:#dcfce7;color:#15803d;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700">Save ৳ ${save}</span></div>`
+        : `<div class="price">৳ ${curP}</div>`;
+      return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div></div></div>`;
+    }).join("");
+  };
+
 
 let logoClicks = 0, logoTimer;
 window.goHome = () => {
@@ -672,6 +684,89 @@ window.editProduct = (id) => {
     await loadBanner();
     alert("ব্যানার সরানো হয়েছে!");
   };
+    let cart = JSON.parse(localStorage.getItem("hcbd_cart") || "[]");
+  function saveCart() {
+    localStorage.setItem("hcbd_cart", JSON.stringify(cart));
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const badge = document.getElementById("cartBadge");
+    const btn = document.getElementById("floatCartBtn");
+    if (badge) badge.innerText = count;
+    if (btn) btn.style.display = count > 0 ? "block" : "none";
+  }
+
+  window.addToCart = (id) => {
+    const p = allProducts.find(x => x.id === id);
+    if (!p) return;
+    const ex = cart.find(x => x.id === id);
+    if (ex) ex.qty++;
+    else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
+    saveCart();
+    alert(`"${p.name}" কার্টে যোগ হয়েছে!`);
+  };
+
+  window.openCart = () => { renderCart(); document.getElementById("cartOverlay").style.display = "flex"; };
+  window.closeCart = () => { document.getElementById("cartOverlay").style.display = "none"; };
+  window.chgCartQty = (idx, d) => {
+    cart[idx].qty += d;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    saveCart(); renderCart();
+    if (cart.length === 0) closeCart();
+  };
+
+  window.renderCart = () => {
+    const box = document.getElementById("cartItemsBox");
+    if (!box) return;
+    if (cart.length === 0) { box.innerHTML = `<p class="muted">কার্ট খালি আছে।</p>`; document.getElementById("cartTotalTxt").innerText = "৳ 0"; return; }
+    let sub = 0;
+    box.innerHTML = cart.map((item, idx) => {
+      sub += item.price * item.qty;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0">
+        <div><strong>${item.name}</strong><div class="muted" style="font-size:12px">৳ ${item.price} x ${item.qty} = ৳ ${item.price * item.qty}</div></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="btn ghost" style="padding:2px 8px" onclick="chgCartQty(${idx},-1)">-</button>
+          <strong>${item.qty}</strong>
+          <button type="button" class="btn ghost" style="padding:2px 8px" onclick="chgCartQty(${idx},1)">+</button>
+        </div>
+      </div>`;
+    }).join("");
+    const del = Number(document.getElementById("cArea").value || 60);
+    document.getElementById("cartTotalTxt").innerText = "৳ " + (sub + del);
+  };
+
+  document.addEventListener("DOMContentLoaded", saveCart);
+  setTimeout(saveCart, 300);
+
+  document.addEventListener("submit", async (e) => {
+    if (e.target && e.target.id === "cartOrderForm") {
+      e.preventDefault();
+      if (cart.length === 0) return;
+      const btn = document.getElementById("cartSubmitBtn");
+      btn.disabled = true; btn.innerText = "অর্ডার পাঠানো হচ্ছে...";
+      try {
+        const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const del = Number(document.getElementById("cArea").value || 60);
+        const summary = cart.map(i => `${i.name} (${i.qty}টি)`).join(", ");
+        const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+        await addDoc(collection(db, "orders"), {
+          productName: summary,
+          qty: totalQty,
+          totalPrice: sub + del,
+          customerName: document.getElementById("cName").value.trim(),
+          phone: document.getElementById("cPhone").value.trim(),
+          address: document.getElementById("cAddr").value.trim(),
+          status: "Pending",
+          createdAt: serverTimestamp()
+        });
+        cart.length = 0; saveCart(); closeCart();
+        alert("আপনার কার্টের সব অর্ডার সফলভাবে গ্রহণ করা হয়েছে! শীঘ্রই আমাদের প্রতিনিধি কল করবেন।");
+      } catch (err) {
+        alert("সমস্যা হয়েছে: " + err.message);
+      } finally {
+        btn.disabled = false; btn.innerText = "কার্টের সব পণ্য অর্ডার কনফার্ম করুন";
+      }
+    }
+  });
+
 </script>
 
 <div class="overlay" id="trackOverlay" onclick="if(event.target===this)closeTrack()">
@@ -682,12 +777,36 @@ window.editProduct = (id) => {
     <div style="display:flex;gap:8px;margin-bottom:14px">
       <input id="trackPhone" type="tel" placeholder="যেমন: 017XXXXXXXX" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
       <button class="btn" onclick="searchOrder()">খুঁজুন</button>
+      
     </div>
     <div id="trackResult" style="display:grid;gap:10px;max-height:320px;overflow-y:auto"></div>
   </div>
 </div>
 
-   
+  <button id="floatCartBtn" onclick="openCart()" style="display:none;position:fixed;left:18px;bottom:18px;z-index:990;background:#111;color:#d6b46e;border:2px solid #d6b46e;border-radius:99px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)">🛒 কার্ট (<span id="cartBadge">0</span>)</button>
+
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+  <div class="modal" style="max-width:500px">
+    <button class="close" onclick="closeCart()">&times;</button>
+    <h3>আপনার শপিং কার্ট</h3>
+    <div id="cartItemsBox" style="display:grid;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+    <form id="cartOrderForm" style="display:grid;gap:8px">
+      <input id="cName" required placeholder="আপনার পূর্ণ নাম *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <input id="cPhone" type="tel" required placeholder="মোবাইল নম্বর (যেমন: 017XXXXXXXX) *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <textarea id="cAddr" required rows="2" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা (জেলা, থানা ও এলাকা) *" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+      <select id="cArea" onchange="renderCart()" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+        <option value="60">ঢাকার ভিতরে (ডেলিভারি চার্জ ৳ ৬০)</option>
+        <option value="120">ঢাকার বাইরে সারা বাংলাদেশ (ডেলিভারি চার্জ ৳ ১২০)</option>
+      </select>
+      <div style="background:#f8fafc;padding:10px;border-radius:8px;font-weight:700;display:flex;justify-content:space-between">
+        <span>সর্বমোট বিল (ডেলিভারিসহ):</span>
+        <span id="cartTotalTxt">৳ 0</span>
+      </div>
+      <button type="submit" class="btn" id="cartSubmitBtn" style="width:100%">কার্টের সব পণ্য অর্ডার কনফার্ম করুন</button>
+    </form>
+  </div>
+</div>
+ 
 
 </body>
 </html>
