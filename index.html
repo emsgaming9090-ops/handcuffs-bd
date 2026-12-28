@@ -654,35 +654,40 @@ window.editProduct = (id) => {
   }
   loadBanner();
 
-  window.uploadBanner = async () => {
+    window.uploadBanner = async () => {
     const file = document.getElementById("bannerFile").files[0];
     if (!file) { alert("প্রথমে একটি ব্যানার ছবি সিলেক্ট করুন!"); return; }
     const btn = document.getElementById("saveBannerBtn");
     btn.disabled = true; btn.innerText = "আপলোড হচ্ছে...";
     try {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const im = new Image();
-        im.onload = async () => {
-          const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 1200 / im.width);
-          canvas.width = im.width * scale;
-          canvas.height = im.height * scale;
-          canvas.getContext("2d").drawImage(im, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          await setDoc(doc(db, "settings", "banner"), { img: dataUrl });
-          await loadBanner();
-          alert("কভার ব্যানার আপডেট হয়েছে!");
-          btn.disabled = false; btn.innerText = "ব্যানার সেভ করুন";
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("ছবি পড়া যাচ্ছে না"));
+        reader.onload = (ev) => {
+          const im = new Image();
+          im.onerror = () => reject(new Error("ভুল ছবির ফরম্যাট"));
+          im.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 1200 / im.width);
+            canvas.width = im.width * scale;
+            canvas.height = im.height * scale;
+            canvas.getContext("2d").drawImage(im, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          im.src = ev.target.result;
         };
-        im.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+      await setDoc(doc(db, "settings", "banner"), { img: dataUrl });
+      await loadBanner();
+      alert("কভার ব্যানার আপডেট হয়েছে!");
     } catch (err) {
       alert("সমস্যা হয়েছে: " + err.message);
+    } finally {
       btn.disabled = false; btn.innerText = "ব্যানার সেভ করুন";
     }
   };
+
 
   window.removeBanner = async () => {
     if (!confirm("কভার ব্যানারটি সরাতে চান?")) return;
