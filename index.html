@@ -275,7 +275,7 @@
   const cdn = "https://www.gstatic." + "com/firebasejs/10.12.2/";
   const { initializeApp } = await import(cdn + "firebase-app.js");
   const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
-  const { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } = await import(cdn + "firebase-firestore.js");
+   const { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, setDoc, getDoc, where, getDocs, onSnapshot, query, orderBy, serverTimestamp } = await import(cdn + "firebase-firestore.js");A
 
   const firebaseConfig = {
         apiKey: "AIzaSyC_YrQUgEygSiW7LXb0hUEzzo9IhmP_cVw",
@@ -574,27 +574,6 @@ window.editProduct = (id) => {
 
   window.updateOrderStatus = async (id, status) => { await updateDoc(doc(db, "orders", id), { status }); };
   window.deleteOrder = async (id) => { if (confirm("অর্ডারটি ডিলিট করতে চান?")) await deleteDoc(doc(db, "orders", id)); };
-</script>
-  <div class="overlay" id="trackOverlay" onclick="if(event.target===this)closeTrack()">
-  <div class="modal" style="max-width:480px">
-    <button class="close" onclick="closeTrack()">&times;</button>
-    <h3>আপনার অর্ডার ট্র্যাক করুন</h3>
-    <p class="muted" style="font-size:13px;margin-top:0">অর্ডার করার সময় যে ফোন নম্বরটি দিয়েছিলেন তা লিখে খুঁজুন:</p>
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <input id="trackPhone" type="tel" placeholder="যেমন: 017XXXXXXXX" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
-      <button class="btn" onclick="searchOrder()">খুঁজুন</button>
-    </div>
-    <div id="trackResult" style="display:grid;gap:10px;max-height:320px;overflow-y:auto"></div>
-  </div>
-</div>
-
-<script type="module">
-  const fbBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
-  const { getApps } = await import(fbBase + "firebase-app.js");
-  const { getFirestore, collection, query, where, getDocs } = await import(fbBase + "firebase-firestore.js");
-
-  const db = getFirestore(getApps()[0]);
-
   window.openTrack = () => {
     document.getElementById("trackOverlay").style.display = "flex";
     document.getElementById("trackPhone").focus();
@@ -637,7 +616,6 @@ window.editProduct = (id) => {
       resBox.innerHTML = `<p style="color:#b91c1c">সমস্যা হয়েছে: ${err.message}</p>`;
     }
   };
-    const { doc, setDoc, getDoc, deleteDoc } = await import(fbBase + "firebase-firestore.js");
 
   async function loadBanner() {
     try {
@@ -654,7 +632,7 @@ window.editProduct = (id) => {
   }
   loadBanner();
 
-    window.uploadBanner = async () => {
+  window.uploadBanner = async () => {
     const file = document.getElementById("bannerFile").files[0];
     if (!file) { alert("প্রথমে একটি ব্যানার ছবি সিলেক্ট করুন!"); return; }
     const btn = document.getElementById("saveBannerBtn");
@@ -688,15 +666,28 @@ window.editProduct = (id) => {
     }
   };
 
-
   window.removeBanner = async () => {
     if (!confirm("কভার ব্যানারটি সরাতে চান?")) return;
     await deleteDoc(doc(db, "settings", "banner"));
     await loadBanner();
     alert("ব্যানার সরানো হয়েছে!");
   };
-
 </script>
+
+<div class="overlay" id="trackOverlay" onclick="if(event.target===this)closeTrack()">
+  <div class="modal" style="max-width:480px">
+    <button class="close" onclick="closeTrack()">&times;</button>
+    <h3>আপনার অর্ডার ট্র্যাক করুন</h3>
+    <p class="muted" style="font-size:13px;margin-top:0">অর্ডার করার সময় যে ফোন নম্বরটি দিয়েছিলেন তা লিখে খুঁজুন:</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input id="trackPhone" type="tel" placeholder="যেমন: 017XXXXXXXX" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
+      <button class="btn" onclick="searchOrder()">খুঁজুন</button>
+    </div>
+    <div id="trackResult" style="display:grid;gap:10px;max-height:320px;overflow-y:auto"></div>
+  </div>
+</div>
+
+   
 
 </body>
 </html>
