@@ -336,7 +336,8 @@ window.filterCat = (cat, btn) => {
         : `<div class="price">৳ ${curP}</div>`;
       return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div></div></div>`;
     }).join("");
-  };
+     };
+
     let selectedProd = null;
   window.openOrder = (prodId) => {
     selectedProd = allProducts.find((x) => x.id === prodId);
@@ -346,7 +347,8 @@ window.filterCat = (cat, btn) => {
     document.getElementById("chosenPrice").innerText = "৳ " + selectedProd.price;
     const cf = document.getElementById("colorField");
     const cs = document.getElementById("orderColor");
-    const cols = (selectedProd.colors || "").split(",").map(c => c.trim()).filter(Boolean);
+        const cols = Array.isArray(selectedProd.colors) ? selectedProd.colors : (selectedProd.colors || "").split(",").map(c => c.trim()).filter(Boolean);
+
     if (cols.length > 0) {
       cs.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join("");
       cf.style.display = "block";
