@@ -71,7 +71,7 @@
     <a href="#products">পণ্য</a>
     <a href="#about">আমাদের সম্পর্কে</a>
     <a href="#contact">যোগাযোগ</a>
-    <button class="btn" style="margin-left:12px;padding:8px 12px" onclick="openAdmin()">Admin</button>
+   
   </nav>
 </header>
 <section class="hero" id="home">
@@ -260,11 +260,24 @@ function renderShopProducts() {
   }).join("");
 }
 
+let logoClicks = 0, logoTimer;
 window.goHome = () => {
+  logoClicks++;
+  clearTimeout(logoTimer);
+  if (logoClicks >= 5) {
+    logoClicks = 0;
+    openAdmin();
+    return;
+  }
+  logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
   const firstBtn = document.querySelector(".cat-btn");
   filterCat("All", firstBtn);
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
+if (window.location.search.includes("admin")) {
+  setTimeout(() => openAdmin(), 400);
+}
+
 
 window.openZoom = (prodId) => {
   const p = allProducts.find(x => x.id === prodId);
