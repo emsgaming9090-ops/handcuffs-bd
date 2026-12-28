@@ -378,11 +378,7 @@ window.filterCat = (cat, btn) => {
     document.getElementById("total").innerText = "সর্বমোট বিল (ডেলিভারিসহ): ৳ " + (Number(selectedProduct.price || 0) * q + del);
   };
 
-    if (!selectedProd) return;
-    const q = Math.max(1, Number(document.getElementById("orderQty").value || 1));
-    const del = Number(document.getElementById("orderZone").value || 60);
-    document.getElementById("total").innerText = "সর্বমোট বিল (ডেলিভারিসহ): ৳ " + (Number(selectedProd.price || 0) * q + del);
-  };
+  
 
 
 let logoClicks = 0, logoTimer;
