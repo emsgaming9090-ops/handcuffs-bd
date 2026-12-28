@@ -333,26 +333,26 @@ window.filterCat = (cat, btn) => {
     }
     grid.innerHTML = filtered.map((p) => {
       const oldP = Number(p.oldPrice || 0);
-      const curP = Number(p.price || 0);
+         const curP = Number(p.price || 0);
       const save = oldP > curP ? oldP - curP : 0;
       const priceHtml = save > 0
         ? `<div class="price" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>৳ ${curP}</span><del style="color:#94a3b8;font-size:14px;font-weight:500">৳ ${oldP}</del><span style="background:#dcfce7;color:#15803d;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700">Save ৳ ${save}</span></div>`
         : `<div class="price">৳ ${curP}</div>`;
       return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div></div></div>`;
     }).join("");
-     };
+  };
 
-    let selectedProd = null;
+  let selectedProduct = null;
+
   window.openOrder = (prodId) => {
-    selectedProd = allProducts.find((x) => x.id === prodId);
-    if (!selectedProd) return;
-    document.getElementById("chosenImg").src = selectedProd.img || "";
-    document.getElementById("chosenName").innerText = selectedProd.name;
-    document.getElementById("chosenPrice").innerText = "৳ " + selectedProd.price;
+    selectedProduct = allProducts.find((x) => x.id === prodId);
+    if (!selectedProduct) return;
+    document.getElementById("chosenImg").src = selectedProduct.img || "";
+    document.getElementById("chosenName").innerText = selectedProduct.name;
+    document.getElementById("chosenPrice").innerText = "৳ " + selectedProduct.price;
     const cf = document.getElementById("colorField");
     const cs = document.getElementById("orderColor");
-        const cols = Array.isArray(selectedProd.colors) ? selectedProd.colors : (selectedProd.colors || "").split(",").map(c => c.trim()).filter(Boolean);
-
+    const cols = Array.isArray(selectedProduct.colors) ? selectedProduct.colors : (selectedProduct.colors || "").split(",").map(c => c.trim()).filter(Boolean);
     if (cols.length > 0) {
       cs.innerHTML = cols.map(c => `<option value="${c}">${c}</option>`).join("");
       cf.style.display = "block";
@@ -372,6 +372,12 @@ window.filterCat = (cat, btn) => {
   };
 
   window.updateTotal = () => {
+    if (!selectedProduct) return;
+    const q = Math.max(1, Number(document.getElementById("orderQty").value || 1));
+    const del = Number(document.getElementById("orderZone").value || 60);
+    document.getElementById("total").innerText = "সর্বমোট বিল (ডেলিভারিসহ): ৳ " + (Number(selectedProduct.price || 0) * q + del);
+  };
+
     if (!selectedProd) return;
     const q = Math.max(1, Number(document.getElementById("orderQty").value || 1));
     const del = Number(document.getElementById("orderZone").value || 60);
