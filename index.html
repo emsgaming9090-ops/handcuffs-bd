@@ -861,6 +861,24 @@ window.editProduct = (id) => {
     if (btn) btn.style.display = count > 0 ? "block" : "none";
   }
 
+ 
+     window.showCartToast = (prod) => {
+    let t = document.getElementById("cartToastBox");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "cartToastBox";
+      t.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:#111111;color:#fff;padding:18px 24px;border-radius:16px;box-shadow:0 20px 45px rgba(0,0,0,.45);border:1.5px solid #d6b46e;z-index:9999;display:flex;align-items:center;gap:14px;opacity:0;transition:all .22s ease;pointer-events:none;max-width:340px;width:90%";
+      document.body.appendChild(t);
+    }
+    t.innerHTML = `<div style="width:46px;height:46px;border-radius:12px;background:#d6b46e;color:#111;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;font-weight:800">🛒</div><div style="min-width:0"><div style="font-size:11px;color:#d6b46e;font-weight:700;letter-spacing:.5px;text-transform:uppercase">Added to Cart ✔</div><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prod.name}</div><div style="font-size:12px;color:#cbd5e1">৳ ${prod.price} • কার্টে যুক্ত হয়েছে</div></div>`;
+    requestAnimationFrame(() => { t.style.opacity = "1"; t.style.transform = "translate(-50%,-50%) scale(1)"; });
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transform = "translate(-50%,-50%) scale(.9)";
+    }, 1800);
+  };
+
   window.addToCart = (id) => {
     const p = allProducts.find(x => x.id === id);
     if (!p) return;
@@ -868,8 +886,9 @@ window.editProduct = (id) => {
     if (ex) ex.qty++;
     else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
     saveCart();
-    alert(`"${p.name}" কার্টে যোগ হয়েছে!`);
+    showCartToast(p);
   };
+
 
   window.openCart = () => { renderCart(); document.getElementById("cartOverlay").style.display = "flex"; };
   window.closeCart = () => { document.getElementById("cartOverlay").style.display = "none"; };
