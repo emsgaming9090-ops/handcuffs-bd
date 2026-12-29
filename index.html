@@ -245,7 +245,10 @@
             <div class="field"><label>পণ্যের নাম *</label><input id="pName" required maxlength="80" placeholder="যেমন: Golden Ceramic Bracelet"></div>
                       <div class="field"><label>বর্তমান অফার দাম (টাকা) *</label><input id="pPrice" type="number" min="1" required placeholder="যেমন: 600"></div>
           <div class="field"><label>আগের দাম / Regular Price (ঐচ্ছিক - ছাড় দেখানোর জন্য)</label><input id="pOldPrice" type="number" min="1" placeholder="যেমন: 800 (ছাড় না থাকলে খালি রাখুন)"></div>
-          <div class="field"><label>ক্যাটাগরি *</label><select id="pCat"><option value="Bracelet">Bracelet</option><option value="Bala">Bala</option><option value="Chain">Chain</option><option value="Combo">Combo</option></select></div>
+         <div class="field"><label>ক্যাটাগরি *</label><select id="pCat"><option value="Bracelet">Bracelet</option><option value="Bala">Bala</option><option value="Chain">Chain</option><option value="Combo">Combo</option></select></div>
+<div class="field"><label>স্টক স্ট্যাটাস</label><select id="pStock"><option value="in">In Stock</option><option value="limited">Limited Stock (🔥 সীমিত স্টক)</option><option value="out">Out of Stock</option></select></div>
+<div class="field"><label>Special Discount Badge (ঐচ্ছিক - ছবির ওপর ব্যাজ)</label><input id="pBadge" maxlength="25" placeholder="যেমন: SPECIAL 30% OFF / FLASH SALE"></div>
+
 
 
             <div class="field"><label>পণ্যের ছবি</label><input id="pImage" type="file" accept="image/*" onchange="previewFile()"><small class="muted">নতুন পণ্যের জন্য ছবি দিন। এডিট করার সময় ছবি না দিলে আগের ছবিই থাকবে।</small><img id="imagePreview" style="display:none;width:120px;height:120px;object-fit:cover;margin-top:8px;border-radius:8px;border:1px solid #ccc"></div>
@@ -316,7 +319,7 @@ window.filterCat = (cat, btn) => {
   renderShopProducts();
 };
 
-  window.renderShopProducts = function() {
+   window.renderShopProducts = function() {
     const grid = document.getElementById("productGrid");
     const q = (document.getElementById("topSearch")?.value || document.getElementById("shopSearch")?.value || "").trim().toLowerCase();
     let filtered = currentCat === "All" ? allProducts : allProducts.filter(p => (p.category || "Bracelet") === currentCat);
@@ -333,14 +336,28 @@ window.filterCat = (cat, btn) => {
     }
     grid.innerHTML = filtered.map((p) => {
       const oldP = Number(p.oldPrice || 0);
-         const curP = Number(p.price || 0);
+      const curP = Number(p.price || 0);
       const save = oldP > curP ? oldP - curP : 0;
+      const st = p.stock || "in";
+      const spBadge = (p.badge || "").trim();
+      const topLeftBadge = spBadge
+        ? `<span style="position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;letter-spacing:.4px;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2">${spBadge}</span>`
+        : "";
+      const topRightBadge = st === "out"
+        ? `<span style="position:absolute;top:10px;right:10px;background:#111;color:#f87171;border:1px solid #ef4444;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;z-index:2">Out of Stock</span>`
+        : st === "limited"
+        ? `<span style="position:absolute;top:10px;right:10px;background:#fef3c7;color:#b45309;border:1px solid #f59e0b;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;z-index:2">🔥 Limited Stock</span>`
+        : "";
       const priceHtml = save > 0
         ? `<div class="price" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>৳ ${curP}</span><del style="color:#94a3b8;font-size:14px;font-weight:500">৳ ${oldP}</del><span style="background:#dcfce7;color:#15803d;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700">Save ৳ ${save}</span></div>`
         : `<div class="price">৳ ${curP}</div>`;
-      return `<div class="card"><img src="${p.img || ''}" alt="${p.name}" style="cursor:zoom-in" title="বড় করে দেখতে ক্লিক করুন" onclick="openZoom('${p.id}')"><div class="pad"><h3>${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div></div></div>`;
+      const actionBtns = st === "out"
+        ? `<button class="btn" disabled style="width:100%;background:#cbd5e1;color:#475569;cursor:not-allowed">🚫 Out of Stock</button>`
+        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div>`;
+      return `<div class="card"><div style="position:relative;overflow:hidden">${topLeftBadge}${topRightBadge}<img src="${p.img || ''}" alt="${p.name}" style="cursor:pointer;${st === 'out' ? 'opacity:.65;' : ''}" title="বিস্তারিত দেখতে ক্লিক করুন" onclick="openQuickView('${p.id}')"></div><div class="pad"><h3 style="cursor:pointer" onclick="openQuickView('${p.id}')">${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}${actionBtns}</div></div>`;
     }).join("");
   };
+
 
  
 
@@ -549,8 +566,11 @@ document.getElementById("productForm").addEventListener("submit", async (e) => {
   const name = document.getElementById("pName").value.trim();
   const price = Number(document.getElementById("pPrice").value);
   const oldPrice = Number(document.getElementById("pOldPrice").value) || 0;
-  const category = document.getElementById("pCat").value;
+   const category = document.getElementById("pCat").value;
+  const stock = document.getElementById("pStock").value || "in";
+  const badge = document.getElementById("pBadge").value.trim();
   const desc = document.getElementById("pDesc").value.trim();
+
   const colors = [
     document.getElementById("pColor1").value.trim(),
     document.getElementById("pColor2").value.trim(),
@@ -565,8 +585,9 @@ document.getElementById("productForm").addEventListener("submit", async (e) => {
   try {
     if (fileInput.files && fileInput.files[0]) { imgData = await compressImage(fileInput.files[0]); }
     else if (!docId) { alert("নতুন পণ্যের জন্য ছবি সিলেক্ট করুন!"); btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; return; }
-    if (docId) { await updateDoc(doc(db, "products", docId), { name, price, oldPrice, category, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
-    else { await addDoc(collection(db, "products"), { name, price, oldPrice, category, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
+      if (docId) { await updateDoc(doc(db, "products", docId), { name, price, oldPrice, category, stock, badge, desc, colors, img: imgData }); alert("পণ্য আপডেট হয়েছে!"); }
+    else { await addDoc(collection(db, "products"), { name, price, oldPrice, category, stock, badge, desc, colors, img: imgData, createdAt: serverTimestamp() }); alert("নতুন পণ্য যোগ হয়েছে!"); }
+
     resetEditor();
   } catch (err) { alert("সমস্যা হয়েছে: " + err.message); }
   finally { btn.disabled = false; btn.innerText = "পণ্য সেভ করুন"; }
@@ -581,6 +602,9 @@ window.editProduct = (id) => {
   document.getElementById("pPrice").value = p.price;
   document.getElementById("pOldPrice").value = p.oldPrice || "";
   document.getElementById("pCat").value = p.category || "Bracelet";
+    document.getElementById("pStock").value = p.stock || "in";
+  document.getElementById("pBadge").value = p.badge || "";
+
   document.getElementById("pDesc").value = p.desc || "";
   const cols = Array.isArray(p.colors) ? p.colors : (p.colors ? p.colors.split(",").map(x => x.trim()) : []);
   for (let i = 1; i <= 5; i++) { document.getElementById("pColor" + i).value = cols[i - 1] || ""; }
@@ -843,6 +867,28 @@ window.editProduct = (id) => {
     }
   });
 
+  window.openQuickView = (id) => {
+    const p = allProducts.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("qvImg").src = p.img || "";
+    document.getElementById("qvName").innerText = p.name;
+    const oldP = Number(p.oldPrice || 0);
+    const curP = Number(p.price || 0);
+    document.getElementById("qvPrice").innerHTML = oldP > curP
+      ? `<span style="font-size:22px;font-weight:800;color:#111">৳ ${curP}</span> <del style="color:#94a3b8;font-size:15px">৳ ${oldP}</del>`
+      : `<span style="font-size:22px;font-weight:800;color:#111">৳ ${curP}</span>`;
+    document.getElementById("qvDesc").innerText = p.desc || "প্রিমিয়াম কোয়ালিটি এবং ১০০% কালার গ্যারান্টি।";
+    const cols = Array.isArray(p.colors) ? p.colors : (p.colors || "").split(",").map(c => c.trim()).filter(Boolean);
+    document.getElementById("qvColors").innerHTML = cols.length > 0
+      ? `<div style="margin:10px 0;font-size:13px"><strong>উপলব্ধ কালার:</strong> ${cols.join(", ")}</div>`
+      : "";
+    const st = p.stock || "in";
+    document.getElementById("qvBtns").innerHTML = st === "out"
+      ? `<button class="btn" disabled style="width:100%;background:#cbd5e1;color:#475569;cursor:not-allowed">🚫 Out of Stock</button>`
+      : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button class="btn ghost" onclick="closeQuickView();addToCart('${p.id}')">🛒 কার্টে যোগ করুন</button><button class="btn" onclick="closeQuickView();openOrder('${p.id}')">সরাসরি অর্ডার করুন</button></div>`;
+    document.getElementById("qvOverlay").style.display = "flex";
+  };
+  window.closeQuickView = () => { document.getElementById("qvOverlay").style.display = "none"; };
 
 </script>
 
@@ -884,6 +930,17 @@ window.editProduct = (id) => {
   </div>
 </div>
  
+<div class="overlay" id="qvOverlay" onclick="if(event.target===this)closeQuickView()">
+  <div class="modal" style="max-width:480px">
+    <button class="close" onclick="closeQuickView()">&times;</button>
+    <img id="qvImg" src="" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1px solid #e2e8f0">
+    <h3 id="qvName" style="margin-bottom:6px"></h3>
+    <div id="qvPrice" style="margin-bottom:8px"></div>
+    <p id="qvDesc" class="muted" style="font-size:14px;line-height:1.6"></p>
+    <div id="qvColors"></div>
+    <div id="qvBtns"></div>
+  </div>
+</div>
 
 </body>
 </html>
