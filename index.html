@@ -987,28 +987,80 @@ window.editProduct = (id) => {
     }
   });
 
-  window.openQuickView = (id) => {
+   window.openQuickView = (id) => {
     const p = allProducts.find(x => x.id === id);
     if (!p) return;
-    document.getElementById("qvImg").src = p.img || "";
-    document.getElementById("qvName").innerText = p.name;
+    window._qvQty = 1;
     const oldP = Number(p.oldPrice || 0);
     const curP = Number(p.price || 0);
-    document.getElementById("qvPrice").innerHTML = oldP > curP
-      ? `<span style="font-size:22px;font-weight:800;color:#111">৳ ${curP}</span> <del style="color:#94a3b8;font-size:15px">৳ ${oldP}</del>`
-      : `<span style="font-size:22px;font-weight:800;color:#111">৳ ${curP}</span>`;
-    document.getElementById("qvDesc").innerText = p.desc || "প্রিমিয়াম কোয়ালিটি এবং ১০০% কালার গ্যারান্টি।";
-    const cols = Array.isArray(p.colors) ? p.colors : (p.colors || "").split(",").map(c => c.trim()).filter(Boolean);
-    document.getElementById("qvColors").innerHTML = cols.length > 0
-      ? `<div style="margin:10px 0;font-size:13px"><strong>উপলব্ধ কালার:</strong> ${cols.join(", ")}</div>`
-      : "";
+    const save = oldP > curP ? oldP - curP : 0;
     const st = p.stock || "in";
-    document.getElementById("qvBtns").innerHTML = st === "out"
-      ? `<button class="btn" disabled style="width:100%;background:#cbd5e1;color:#475569;cursor:not-allowed">🚫 Out of Stock</button>`
-      : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button class="btn ghost" onclick="closeQuickView();addToCart('${p.id}')">🛒 কার্টে যোগ করুন</button><button class="btn" onclick="closeQuickView();openOrder('${p.id}')">সরাসরি অর্ডার করুন</button></div>`;
-    document.getElementById("qvOverlay").style.display = "flex";
+    const spBadge = (p.badge || "").trim();
+    const cols = Array.isArray(p.colors) ? p.colors : (p.colors || "").split(",").map(c => c.trim()).filter(Boolean);
+    const waText = encodeURIComponent(`Assalamu Alaikum! I want to order:\nProduct: ${p.name}\nPrice: ৳${curP}`);
+    const badgeHtml = spBadge
+      ? `<span style="position:absolute;top:14px;right:0;background:#ef4444;color:#fff;font-size:12px;font-weight:800;padding:5px 14px 5px 12px;border-radius:99px 0 0 99px;box-shadow:0 4px 12px rgba(239,68,68,.35)">🔥 ${spBadge}</span>`
+      : `<span style="position:absolute;top:14px;right:0;background:#ef4444;color:#fff;font-size:12px;font-weight:800;padding:5px 14px 5px 12px;border-radius:99px 0 0 99px;box-shadow:0 4px 12px rgba(239,68,68,.35)">🔥 Best Selling</span>`;
+    document.getElementById("qvBody").innerHTML = `
+      <div style="max-width:1040px;margin:0 auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#64748b">
+          <div><span style="cursor:pointer;color:#111;font-weight:600" onclick="closeQuickView()">Home</span> &gt; <span style="cursor:pointer;color:#111;font-weight:600" onclick="closeQuickView()">Products</span> &gt; <span>${p.category || 'Collection'}</span></div>
+          <button type="button" class="btn ghost" style="padding:6px 14px;font-size:12px" onclick="closeQuickView()">← Back to Shop</button>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start;box-shadow:0 6px 24px rgba(0,0,0,.04)">
+          <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;background:#f8fafc">
+            ${badgeHtml}
+            <img src="${p.img || ''}" alt="${p.name}" style="width:100%;max-height:430px;object-fit:cover;display:block">
+          </div>
+          <div>
+            <h1 style="margin:0 0 10px;font-size:26px;font-weight:800;color:#111;line-height:1.25">${p.name}</h1>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+              <span style="font-size:24px;font-weight:800;color:#d97706">৳ ${curP}.00</span>
+              ${save > 0 ? `<del style="color:#94a3b8;font-size:16px">৳ ${oldP}.00</del><span style="background:#dcfce7;color:#15803d;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700">Save ৳ ${save}</span>` : ""}
+            </div>
+            ${cols.length > 0 ? `<div style="margin-bottom:14px;font-size:13px"><strong>Available Colors:</strong> <span style="color:#334155">${cols.join(", ")}</span></div>` : ""}
+            ${st === "out"
+              ? `<button class="btn" disabled style="width:100%;background:#cbd5e1;color:#475569;cursor:not-allowed;margin-bottom:14px">🚫 Out of Stock</button>`
+              : `<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+                  <span style="font-size:14px;color:#475569;font-weight:600">Quantity:</span>
+                  <div style="display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff">
+                    <button type="button" onclick="window._qvQty=Math.max(1,window._qvQty-1);document.getElementById('qvQtyNum').innerText=window._qvQty" style="border:none;background:#f8fafc;padding:8px 14px;font-weight:800;cursor:pointer;font-size:15px">-</button>
+                    <span id="qvQtyNum" style="padding:8px 18px;font-weight:700;font-size:15px">1</span>
+                    <button type="button" onclick="window._qvQty++;document.getElementById('qvQtyNum').innerText=window._qvQty" style="border:none;background:#f8fafc;padding:8px 14px;font-weight:800;cursor:pointer;font-size:15px">+</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                  <button type="button" style="background:#f97316;color:#fff;border:none;border-radius:8px;padding:13px 10px;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:.3px" onclick="for(let i=0;i<window._qvQty;i++)addToCart('${p.id}');closeQuickView()">🛒 ADD TO CART</button>
+                  <button type="button" style="background:#0f172a;color:#fff;border:none;border-radius:8px;padding:13px 10px;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:.3px" onclick="const q=window._qvQty;closeQuickView();openOrder('${p.id}');document.getElementById('orderQty').value=q;updateTotal()">BUY NOW</button>
+                </div>`
+            }
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+              <a href="https://wa.me{waText}" target="_blank" style="background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;padding:12px 10px;font-weight:700;font-size:13px;text-align:center;display:block">💬 Order On WhatsApp</a>
+              <a href="tel:+8801700000000" style="background:#1d4ed8;color:#fff;text-decoration:none;border-radius:8px;padding:12px 10px;font-weight:700;font-size:13px;text-align:center;display:block">📞 Call For Order</a>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:13px;margin-bottom:14px">
+              <span style="color:#64748b">Brand:</span> <strong style="color:#111;letter-spacing:.5px">HANDCUFFS BD</strong>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#15803d;font-weight:600">
+              <span>✔ 100% Color Guarantee</span>
+              <span>✔ Cash on Delivery</span>
+              <span>✔ Fast Delivery</span>
+            </div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin-top:18px">
+          <div style="display:flex;gap:16px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;font-size:14px;font-weight:700">
+            <span style="color:#111;border-bottom:2px solid #f97316;padding-bottom:10px;margin-bottom:-11px">Description</span>
+            <span style="color:#64748b">Customer Reviews (⭐⭐⭐⭐⭐)</span>
+          </div>
+          <p style="margin:0;font-size:14px;line-height:1.7;color:#334155">${p.desc || "প্রিমিয়াম কোয়ালিটি এবং ১০০% কালার গ্যারান্টি। সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে অর্ডার করুন।"}</p>
+        </div>
+      </div>
+    `;
+    document.getElementById("qvOverlay").style.display = "block";
   };
   window.closeQuickView = () => { document.getElementById("qvOverlay").style.display = "none"; };
+
 
 </script>
 
@@ -1050,17 +1102,10 @@ window.editProduct = (id) => {
   </div>
 </div>
  
-<div class="overlay" id="qvOverlay" onclick="if(event.target===this)closeQuickView()">
-  <div class="modal" style="max-width:480px">
-    <button class="close" onclick="closeQuickView()">&times;</button>
-    <img id="qvImg" src="" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1px solid #e2e8f0">
-    <h3 id="qvName" style="margin-bottom:6px"></h3>
-    <div id="qvPrice" style="margin-bottom:8px"></div>
-    <p id="qvDesc" class="muted" style="font-size:14px;line-height:1.6"></p>
-    <div id="qvColors"></div>
-    <div id="qvBtns"></div>
-  </div>
+<div id="qvOverlay" style="display:none;position:fixed;inset:0;background:#f8fafc;z-index:3000;overflow-y:auto;padding:20px 14px">
+  <div id="qvBody"></div>
 </div>
+
 
 </body>
 </html>
