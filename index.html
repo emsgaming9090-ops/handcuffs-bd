@@ -85,15 +85,16 @@
   <img id="heroBannerImg" alt="Handcuffs BD Offer Banner" style="width:100%;max-height:420px;object-fit:cover;display:block">
 </div>
 <section class="hero" id="home">
-  <div class="eyebrow">HANDCUFFS BD COLLECTION</div>
-  <h1>তোমার স্টাইল, তোমার পরিচয়</h1>
-  <p>পছন্দের অ্যাকসেসরিজ ও ব্রেসলেট বেছে নাও, সহজেই অর্ডার করো।</p>
-  <a class="btn" href="#products">এখনই শপিং করো</a>
-</section>
-<section class="wrap" id="products">
-  <div class="heading"><small>OUR COLLECTION</small><h2>আমাদের পণ্যসমূহ</h2><p class="muted">পছন্দের পণ্যটি বেছে নিয়ে Cash on Delivery-তে অর্ডার করুন</p></div>
-      <div id="catBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px">
-      <button class="btn cat-btn" onclick="filterCat('All', this)">সব পণ্য</button>
+     <div class="eyebrow">HANDCUFFS BD COLLECTION</div>
+    <h1>YOUR STYLE, YOUR IDENTITY</h1>
+    <p>Discover premium bracelets, chains & exclusive fashion accessories with Cash on Delivery.</p>
+    <a class="btn" href="#products">Shop Now</a>
+  </section>
+  <section class="wrap" id="products">
+    <div class="heading"><small>OUR COLLECTION</small><h2>Featured Products</h2><p class="muted">Select your favorite piece and order easily with Cash on Delivery</p></div>
+    <div id="catBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px">
+      <button class="btn cat-btn" onclick="filterCat('All', this)">All</button>
+
       <button class="btn ghost cat-btn" onclick="filterCat('Bracelet', this)">Bracelet</button>
       <button class="btn ghost cat-btn" onclick="filterCat('Bala', this)">Bala</button>
       <button class="btn ghost cat-btn" onclick="filterCat('Chain', this)">Chain</button>
@@ -353,7 +354,8 @@ window.filterCat = (cat, btn) => {
         : `<div class="price">৳ ${curP}</div>`;
       const actionBtns = st === "out"
         ? `<button class="btn" disabled style="width:100%;background:#cbd5e1;color:#475569;cursor:not-allowed">🚫 Out of Stock</button>`
-        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 8px;font-size:13px" onclick="addToCart('${p.id}')">🛒 কার্টে যোগ</button><button class="btn" style="padding:10px 8px;font-size:13px" onclick="openOrder('${p.id}')">অর্ডার করুন</button></div>`;
+             : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" style="padding:10px 6px;font-size:12.5px" onclick="addToCart('${p.id}')">🛒 Add to Cart</button><button class="btn" style="padding:10px 6px;font-size:12.5px" onclick="openOrder('${p.id}')">Order Now</button></div>`;
+
       return `<div class="card"><div style="position:relative;overflow:hidden">${topLeftBadge}${topRightBadge}<img src="${p.img || ''}" alt="${p.name}" style="cursor:pointer;${st === 'out' ? 'opacity:.65;' : ''}" title="বিস্তারিত দেখতে ক্লিক করুন" onclick="openQuickView('${p.id}')"></div><div class="pad"><h3 style="cursor:pointer" onclick="openQuickView('${p.id}')">${p.name}</h3>${p.desc ? `<p class="desc">${p.desc}</p>` : ""}${priceHtml}${actionBtns}</div></div>`;
     }).join("");
   };
