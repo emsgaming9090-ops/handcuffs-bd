@@ -1035,7 +1035,8 @@ window.editProduct = (id) => {
                 </div>`
             }
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-               <a href="#" onclick="window.open('https://' + 'wa.me/8801631458280?text=' + waText, '_blank'); return false;" style="background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;padding:12px 10px;font-weight:700;font-size:13px;text-align:center;display:block">💬 Order On WhatsApp</a>
+                          <a href="#" onclick="window.open('https://' + 'wa.me/8801631458280?text=' + encodeURIComponent('Assalamu Alaikum! I want to order: ' + this.dataset.pname + ' (Price: ৳' + this.dataset.pprice + ')'), '_blank'); return false;" data-pname="${p.name}" data-pprice="${curP}" style="background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;padding:12px 10px;font-weight:700;font-size:13px;text-align:center;display:block">💬 Order On WhatsApp</a>
+
               <a href="tel:+8801631458280" style="background:#1d4ed8;color:#fff;text-decoration:none;border-radius:8px;padding:12px 10px;font-weight:700;font-size:13px;text-align:center;display:block">📞 Call For Order</a>
 
             </div>
